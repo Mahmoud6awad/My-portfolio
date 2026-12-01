@@ -10,9 +10,241 @@
 (function () {
   'use strict';
 
+  let currentLanguage = 'en';
+  let restartTypingAnimation = () => {};
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
+  const pageTitle = document.title;
+
+  const languageCopy = {
+    en: {
+      abbreviation: 'EN',
+      targetLanguage: 'Arabic',
+      typing: 'I am a Full Stack Developer (MERN)',
+      theme: {
+        switchToLight: 'Switch to light theme',
+        switchToDark: 'Switch to dark theme'
+      },
+      form: {
+        send: 'Send Message',
+        sending: 'Sending Message...',
+        invalid: 'Please fill in all required fields properly before submitting.',
+        success: (name) => `Thank you, ${name}! Your message has been received (Demo mode). I will get back to you shortly.`
+      },
+      testimonialSlide: (number) => `Go to slide ${number}`
+    },
+    ar: {
+      abbreviation: 'AR',
+      targetLanguage: 'الإنجليزية',
+      typing: 'أنا مطور Full Stack (MERN)',
+      theme: {
+        switchToLight: 'التبديل إلى الوضع الفاتح',
+        switchToDark: 'التبديل إلى الوضع الداكن'
+      },
+      form: {
+        send: 'إرسال الرسالة',
+        sending: 'جارٍ إرسال الرسالة...',
+        invalid: 'يرجى ملء جميع الحقول المطلوبة بشكل صحيح قبل الإرسال.',
+        success: (name) => `شكرًا لك يا ${name}! تم استلام رسالتك (وضع تجريبي). سأعود إليك قريبًا.`
+      },
+      testimonialSlide: (number) => `انتقل إلى الشهادة ${number}`,
+      content: {
+        '.nav-link': ['الرئيسية', 'نبذة عني', 'التعليم', 'الخبرة', 'المهارات', 'المشاريع', 'آراء العملاء', 'الخدمات', 'تواصل'],
+        '.hero-greeting': ['مرحبًا، أنا'],
+        '.hero-tagline': ['أنا طالب علوم حاسب ومطور Full Stack، لدي خبرة عملية في بناء تطبيقات ويب حديثة ومتجاوبة.'],
+        '.hero-intro p': [
+          'أعمل باستخدام JavaScript ولدي خبرة في Node.js وExpress.js وReact وAngular. كما أهتم بتطوير الواجهات الخلفية وواجهات RESTful API وقواعد البيانات والمصادقة وبناء تطبيقات ويب قابلة للتوسع.',
+          'أواصل تطوير مهاراتي التقنية ومهارات حل المشكلات من خلال المشاريع العملية والتدريب، بما في ذلك تجربتي في المعهد القومي للاتصالات (NTI).',
+          'أهتم بتطوير البرمجيات وأسعى دائمًا إلى التعلم وبناء حلول واقعية والنمو كمطور Full Stack محترف.'
+        ],
+        '.hero-actions .btn span': ['عرض مشاريعي', 'تواصل معي'],
+        '.placeholder-badge': ['الملف الشخصي للمطور'],
+        '.status-text': ['متاح للفرص المهنية'],
+        '.about-content .section-tag': ['نبذة عني'],
+        '.about-content .section-title': ['شغوف بالمعرفة، ومهتم ببناء أنظمة قابلة للتوسع'],
+        '.about-bio': [
+          'أنا <strong>مطور Full Stack</strong> شغوف وطالب علوم حاسب، أكرّس جهدي لبناء برمجيات ويب عالية الأداء تتمحور حول المستخدم. أمتلك خبرة قوية في تقنيات <strong>JavaScript</strong> الحديثة و<strong>Node.js</strong> و<strong>React</strong> و<strong>Angular</strong>، وأصمم تجارب رقمية متكاملة ومتينة. يتركز اهتمامي الهندسي على الأنظمة الخلفية القابلة للتوسع، و<strong>واجهات REST API</strong> عالية الكفاءة، وتصميم قواعد البيانات العلائقية وغير العلائقية، وأنماط المصادقة الموثوقة. أحرص على مواصلة <strong>حل المشكلات</strong> وكتابة <strong>برمجيات نظيفة</strong> سهلة الاختبار والصيانة، وأستمتع بحل التحديات الحاسوبية المعقدة.'
+        ],
+        '.about-stats-grid .stat-value': ['Full Stack', 'سنتان', '1+'],
+        '.about-stats-grid .stat-label': ['التخصص', 'الخبرة', 'الجهات'],
+        '.section-header .section-tag': [
+          'الخلفية الأكاديمية',
+          'محطات مهنية',
+          'الكفاءات التقنية',
+          'معرض الأعمال',
+          'آراء الزملاء والعملاء',
+          'ما أقدمه',
+          'ابدأ محادثة'
+        ],
+        '.section-header .section-title': [
+          'تعليمي',
+          'خبرتي',
+          'مهاراتي',
+          'مشاريعي المميزة',
+          'آراء العملاء',
+          'خدماتي',
+          'تواصل معي'
+        ],
+        '.section-header .section-subtitle': [
+          'أساس نظري متين يجمع بينه وبين الممارسة العملية في هندسة البرمجيات.',
+          'تدريب عملي مكثف، ودراسة أكاديمية، وتطوير مستمر في هندسة البرمجيات.',
+          'مجموعة متوازنة من أدوات وتقنيات الواجهات الحديثة وهندسة الأنظمة الخلفية ومبادئ علوم الحاسب الأساسية.',
+          'تطبيقات واقعية تُظهر بنية حديثة، وسير عمل متكاملًا، واهتمامًا بتجربة المستخدم.',
+          'آراء المدرّبين والزملاء الهندسيين والمتعاونين حول تجربة العمل معًا.',
+          'تقديم خبرات هندسية متكاملة تلبي معايير الويب الحديثة.',
+          'سواء كان لديك مشروع قادم أو فرصة أو استفسار تقني، يسعدني تواصلك مباشرة.'
+        ],
+        '.education-degree': ['بكالوريوس علوم الحاسب'],
+        '.education-institution': ['كلية الحاسبات والمعلومات — جامعة المنصورة'],
+        '.education-grade-badge span': ['التقدير: 3.2 GPA'],
+        '.education-description': [
+          'خريج علوم حاسب بخلفية أكاديمية تشمل تطوير البرمجيات وأساسيات البرمجة وقواعد البيانات والخوارزميات وهياكل البيانات وتطوير الويب وحل المشكلات.'
+        ],
+        '.education-tag': [
+          'هياكل البيانات والخوارزميات',
+          'البرمجة كائنية التوجه (OOP)',
+          'قواعد البيانات العلائقية (SQL)',
+          'منهجيات هندسة البرمجيات',
+          'بنية الويب وبروتوكولاته',
+          'أنظمة التشغيل والشبكات'
+        ],
+        '#experience .timeline-title': [
+          'تدريب تطوير Full Stack',
+          'دراسة علوم الحاسب',
+          '[المسمى الوظيفي]',
+          '[المسمى الوظيفي]'
+        ],
+        '#experience .timeline-org': [
+          'المعهد القومي للاتصالات (NTI)',
+          'كلية الحاسبات والمعلومات',
+          '[اسم الشركة]',
+          '[اسم الشركة]'
+        ],
+        '#experience .timeline-date': [
+          'تدريب مهني',
+          'خبرة أكاديمية',
+          '[التاريخ]',
+          '[التاريخ]'
+        ],
+        '#experience .timeline-description': [
+          'تدريب عملي يركز على تطوير الويب الحديث وJavaScript وتطوير الأنظمة الخلفية وواجهات API وقواعد البيانات وبناء تطبيقات Full Stack.',
+          'خبرة أكاديمية تشمل البرمجة والخوارزميات وهياكل البيانات وقواعد البيانات وهندسة البرمجيات وتطوير الويب وحل المشكلات.',
+          '[أضف مسؤولياتك ومساهماتك وإنجازاتك والميزات التي نفذتها خلال هذا الدور.]',
+          '[أضف مسؤولياتك ومساهماتك وإنجازاتك والميزات التي نفذتها خلال هذا الدور.]'
+        ],
+        '#experience .timeline-item:nth-child(n+3) .tech-badge': [
+          '[تقنية 1]', '[تقنية 2]', '[تقنية 3]',
+          '[تقنية 1]', '[تقنية 2]', '[تقنية 3]'
+        ],
+        '#skills .skill-name': [
+          'HTML5', 'CSS3', 'JavaScript', 'React', 'React Native', 'Node.js', 'Express.js', 'Git', 'GitHub',
+          'قواعد البيانات (SQL وNoSQL)', 'البرمجة كائنية التوجه (OOP)', 'واجهات REST API',
+          'البرمجة النظيفة', 'حل المشكلات', 'التصميم المتجاوب', 'المصادقة (JWT / Sessions)'
+        ],
+        '#skills .level-tag': [
+          'متقدم', 'متقدم', 'متقدم', 'متمكن', 'متمكن', 'متقدم', 'متقدم', 'متقدم',
+          'متقدم', 'متمكن', 'مبدأ أساسي', 'متقدم', 'معيار أساسي', 'متقدم', 'متقدم', 'متمكن'
+        ],
+        '#projects .project-title': [
+          'تطبيق محفظتي بـ React',
+          'تسجيل الدخول',
+          'نظام Netflix',
+          'VisitorTracker',
+          'المتجر',
+          'لوحة تحكم Deshmin'
+        ],
+        '#projects .project-description': [
+          'محفظة شخصية حديثة مبنية باستخدام React، تتميز بتصميم متجاوب وواجهة تفاعلية ورسوم متحركة سلسة وأقسام منظمة لعرض المهارات والمشاريع والخبرات والإنجازات المهنية.',
+          'تطبيق ويب آمن للمصادقة مبني باستخدام React وNode.js، يتيح تسجيل المستخدمين وتسجيل الدخول والخروج والمسارات المحمية والتحقق من النماذج والمصادقة المعتمدة على الرموز وواجهة حديثة متجاوبة.',
+          'نظام خلفي متين مستوحى من Netflix، يضم REST API ومصادقة آمنة وإدارة للأفلام والمستخدمين وتكاملًا مع قواعد البيانات واستعلامات متقدمة وبنية خادمة قابلة للتوسع.',
+          'نظام خلفي لتتبع الزوار يراقب نشاط الروابط ويلتقط معلومات الزوار ويسجل سجل الوصول ويعرض البيانات المنظمة عبر REST API آمنة.',
+          'تطبيق تجارة إلكترونية متكامل لإدارة المنتجات ومصادقة المستخدمين وسلة التسوق ومعالجة الطلبات وواجهات REST API آمنة وتكامل قواعد البيانات وواجهة حديثة متجاوبة.',
+          'لوحة تحكم إدارية حديثة لإدارة الموظفين وعمليات CRUD وعرض البيانات وتصميمات متجاوبة ومكونات تفاعلية وواجهة منظمة لإدارة الأنظمة بكفاءة.'
+        ],
+        '#projects .project-placeholder-text': ['المتجر', '[لوحة التحكم]'],
+        '#projects .project-link-btn span': ['عرض المشروع على GitHub', 'عرض المشروع على GitHub', 'عرض المشروع على GitHub', 'عرض المشروع على GitHub', 'عرض المشروع على GitHub', 'عرض المشروع على GitHub'],
+        '#testimonials .testimonial-quote': [
+          '«أظهر محمود مرونة تقنية استثنائية خلال عملنا في هندسة البرمجيات. قدرته على فهم المتطلبات وتصميم واجهات API نظيفة وحل مشكلات البرمجة المعقدة متميزة.»',
+          '«كان التعاون مع محمود في تطبيقات الويب تجربة سلسة. يكتب شيفرة نظيفة وسهلة الصيانة بانضباط كبير، ويبادر باستمرار خلال كل مرحلة من العمل.»',
+          '«يمتلك محمود فهمًا قويًا لمفاهيم الواجهات الأمامية والخلفية. تفانيه في التعلم وبناء حلول جاهزة للإنتاج يجعله عضوًا قيّمًا في الفريق.»'
+        ],
+        '#testimonials .author-name': ['[اسم الشخص 01]', '[اسم الشخص 02]', '[اسم الشخص 03]'],
+        '#testimonials .author-role': [
+          '[المنصب / المدرّب / القائد التقني]',
+          '[المنصب / مهندس برمجيات أول]',
+          '[المنصب / مدير المشروع / زميل]'
+        ],
+        '#services .service-title': [
+          'تطوير الواجهات الأمامية',
+          'تطوير الأنظمة الخلفية',
+          'تطوير Full Stack',
+          'تصميم ويب متجاوب',
+          'تطوير واجهات API',
+          'تحسين المواقع'
+        ],
+        '#services .service-description': [
+          'بناء واجهات مستخدم حديثة ومتجاوبة.',
+          'بناء أنظمة خلفية قابلة للتوسع وواجهات RESTful API.',
+          'تطوير تطبيقات ويب متكاملة من الواجهة الأمامية إلى الخلفية.',
+          'إنشاء مواقع تعمل على الحاسوب والأجهزة اللوحية والهواتف.',
+          'تصميم واجهات RESTful API ودمجها.',
+          'تحسين الأداء والبنية والتجاوب وتجربة المستخدم.'
+        ],
+        '#contact .contact-method-title': ['واتساب', 'البريد الإلكتروني', 'الموقع'],
+        '#contact .contact-info-panel .contact-card-item:nth-child(3) .contact-link-value': ['المنصورة / القاهرة، مصر'],
+        '#contact .form-label': ['الاسم الكامل', 'البريد الإلكتروني', 'الموضوع', 'الرسالة'],
+        '#contact .form-error-msg': [
+          'يرجى إدخال اسمك الكامل.',
+          'يرجى إدخال عنوان بريد إلكتروني صالح.',
+          'يرجى تحديد موضوع الرسالة.',
+          'يرجى كتابة رسالتك (10 أحرف على الأقل).'
+        ],
+        '#contact-submit-btn span': ['إرسال الرسالة'],
+        '.footer-role': ['طالب علوم حاسب ومطور Full Stack'],
+        '.copyright-text': ['© 2026 محمود محمد. جميع الحقوق محفوظة.'],
+        '.back-to-top-btn span': ['العودة إلى الأعلى']
+      },
+      attributes: {
+        '.nav-brand': { 'aria-label': ['الصفحة الرئيسية لمحفظة محمود محمد'] },
+        '#nav-menu': { 'aria-label': ['القائمة الرئيسية'] },
+        '#hamburger-btn': { 'aria-label': ['تبديل قائمة التنقل'] },
+        '#slider-prev': { 'aria-label': ['الشهادة السابقة'] },
+        '#slider-next': { 'aria-label': ['الشهادة التالية'] },
+        '#slider-dots': { 'aria-label': ['التنقل بين الشهادات'] },
+        '#projects .project-link-btn': {
+          'aria-label': [
+            'عرض الشيفرة المصدرية للمشروع 01 على GitHub',
+            'عرض الشيفرة المصدرية للمشروع 02 على GitHub',
+            'عرض الشيفرة المصدرية للمشروع 03 على GitHub',
+            'عرض الشيفرة المصدرية للمشروع 04 على GitHub',
+            'عرض الشيفرة المصدرية للمشروع 05 على GitHub',
+            'عرض الشيفرة المصدرية للمشروع 06 على GitHub'
+          ]
+        },
+        '#projects .project-image-content img': {
+          alt: ['صورة المشروع الأول', 'تطبيق تسجيل الدخول', 'نظام Netflix', 'VisitorTracker', 'المتجر', 'لوحة تحكم Deshmin']
+        },
+        '#contact .form-input': {
+          placeholder: ['اسمك...', 'your.email@example.com', 'استفسار عن مشروع / تعاون...']
+        },
+        '#contact .form-textarea': { placeholder: ['أخبرني عن مشروعك أو استفسارك...'] },
+        '#contact .contact-card-item:nth-child(1) .contact-link-value': { 'aria-label': ['تواصل عبر واتساب'] },
+        '#contact .contact-card-item:nth-child(2) .contact-link-value': { 'aria-label': ['إرسال بريد إلكتروني عبر Gmail'] },
+        '.footer-social-links': { 'aria-label': ['روابط التواصل الاجتماعي'] },
+        '.social-link': {
+          'aria-label': ['ملف GitHub الشخصي', 'رسالة عبر واتساب', 'إرسال بريد إلكتروني'],
+          title: ['GitHub', 'WhatsApp', 'البريد الإلكتروني']
+        },
+        '.back-to-top-btn': { 'aria-label': ['العودة إلى أعلى الصفحة'] }
+      }
+    }
+  };
+
   // Wait for DOM to be fully loaded
   document.addEventListener('DOMContentLoaded', () => {
+    initLanguage();
     initTheme();
+    initTypingAnimation();
     initNavbar();
     initActiveNav();
     initScrollReveal();
@@ -21,6 +253,154 @@
     initContactForm();
     initSmoothScroll();
   });
+
+  function initLanguage() {
+    const languageToggleBtn = document.getElementById('language-toggle-btn');
+    const savedLanguage = localStorage.getItem('portfolio-language');
+    currentLanguage = savedLanguage === 'ar' ? 'ar' : 'en';
+    applyLanguage(currentLanguage);
+
+    if (languageToggleBtn) {
+      languageToggleBtn.addEventListener('click', () => {
+        currentLanguage = currentLanguage === 'en' ? 'ar' : 'en';
+        localStorage.setItem('portfolio-language', currentLanguage);
+        applyLanguage(currentLanguage);
+      });
+    }
+  }
+
+  function applyLanguage(language) {
+    const root = document.documentElement;
+    const languageToggleBtn = document.getElementById('language-toggle-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const copy = languageCopy[language];
+    const isArabic = language === 'ar';
+
+    root.setAttribute('lang', language);
+    root.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+
+    Object.entries(languageCopy.ar.content).forEach(([selector, values]) => {
+      const elements = document.querySelectorAll(selector);
+      elements.forEach((element, index) => {
+        if (!originalText.has(element)) {
+          originalText.set(element, element.innerHTML);
+        }
+        if (isArabic && values[index] !== undefined) {
+          element.innerHTML = values[index];
+        } else if (!isArabic) {
+          element.innerHTML = originalText.get(element);
+        }
+      });
+    });
+
+    Object.entries(languageCopy.ar.attributes).forEach(([selector, attributes]) => {
+      const elements = document.querySelectorAll(selector);
+      Object.entries(attributes).forEach(([attribute, values]) => {
+        elements.forEach((element, index) => {
+          let originals = originalAttributes.get(element);
+          if (!originals) {
+            originals = {};
+            originalAttributes.set(element, originals);
+          }
+          if (!Object.prototype.hasOwnProperty.call(originals, attribute)) {
+            originals[attribute] = element.getAttribute(attribute);
+          }
+          if (isArabic && values[index] !== undefined) {
+            element.setAttribute(attribute, values[index]);
+          } else if (!isArabic) {
+            element.setAttribute(attribute, originals[attribute]);
+          }
+        });
+      });
+    });
+
+    if (languageToggleBtn) {
+      languageToggleBtn.textContent = copy.abbreviation;
+      const switchLabel = isArabic
+        ? `التبديل إلى ${copy.targetLanguage}`
+        : `Switch language to ${copy.targetLanguage}`;
+      languageToggleBtn.setAttribute('aria-label', switchLabel);
+      languageToggleBtn.setAttribute('title', switchLabel);
+    }
+    if (themeToggleBtn) {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const themeLabel = isDark ? copy.theme.switchToLight : copy.theme.switchToDark;
+      themeToggleBtn.setAttribute('aria-label', themeLabel);
+      themeToggleBtn.setAttribute('title', themeLabel);
+    }
+    document.title = isArabic ? 'محمود محمد | مطور Full Stack' : pageTitle;
+    const typingText = document.getElementById('hero-typing-text');
+    if (typingText) {
+      typingText.setAttribute('aria-label', copy.typing);
+    }
+
+    document.querySelectorAll('.slider-dot').forEach((dot, index) => {
+      dot.setAttribute('aria-label', copy.testimonialSlide(index + 1));
+    });
+
+    const feedbackBox = document.getElementById('form-feedback');
+    if (feedbackBox && feedbackBox.dataset.messageType) {
+      const feedbackText = feedbackBox.querySelector('span');
+      if (feedbackText) {
+        feedbackText.textContent = feedbackBox.dataset.messageType === 'success'
+          ? copy.form.success(feedbackBox.dataset.customerName || '')
+          : copy.form.invalid;
+      }
+    }
+
+    const submitBtn = document.getElementById('contact-submit-btn');
+    if (submitBtn) {
+      const submitLabel = submitBtn.querySelector('span');
+      if (submitLabel) {
+        submitLabel.textContent = submitBtn.disabled ? copy.form.sending : copy.form.send;
+      }
+    }
+
+    restartTypingAnimation();
+  }
+
+  function initTypingAnimation() {
+    const typingText = document.getElementById('hero-typing-text');
+    if (!typingText) return;
+
+    let timerId = null;
+    let animationId = 0;
+
+    restartTypingAnimation = () => {
+      window.clearTimeout(timerId);
+      animationId += 1;
+      const currentAnimation = animationId;
+      const characters = Array.from(languageCopy[currentLanguage].typing);
+      let characterIndex = 0;
+      typingText.textContent = '';
+
+      const typeNextCharacter = () => {
+        if (currentAnimation !== animationId) return;
+        if (characterIndex < characters.length) {
+          characterIndex += 1;
+          typingText.textContent = characters.slice(0, characterIndex).join('');
+          timerId = window.setTimeout(typeNextCharacter, 75);
+          return;
+        }
+        timerId = window.setTimeout(deleteNextCharacter, 1400);
+      };
+
+      const deleteNextCharacter = () => {
+        if (currentAnimation !== animationId) return;
+        if (characterIndex > 0) {
+          characterIndex -= 1;
+          typingText.textContent = characters.slice(0, characterIndex).join('');
+          timerId = window.setTimeout(deleteNextCharacter, 42);
+          return;
+        }
+        timerId = window.setTimeout(typeNextCharacter, 450);
+      };
+
+      typeNextCharacter();
+    };
+
+    restartTypingAnimation();
+  }
 
   /* ==========================================================================
      1. THEME MANAGEMENT (Dark / Light Mode & LocalStorage)
@@ -51,8 +431,11 @@
       root.setAttribute('data-theme', theme);
       if (themeToggleBtn) {
         const isDark = theme === 'dark';
-        themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-        themeToggleBtn.setAttribute('title', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
+        const themeLabel = isDark
+          ? languageCopy[currentLanguage].theme.switchToLight
+          : languageCopy[currentLanguage].theme.switchToDark;
+        themeToggleBtn.setAttribute('aria-label', themeLabel);
+        themeToggleBtn.setAttribute('title', themeLabel);
       }
     }
 
@@ -302,7 +685,7 @@
         if (index === 0) dot.classList.add('active');
         dot.setAttribute('type', 'button');
         dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-label', `Go to slide ${index + 1}`);
+        dot.setAttribute('aria-label', languageCopy[currentLanguage].testimonialSlide(index + 1));
         dot.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
         dot.addEventListener('click', () => {
           goToSlide(index);
@@ -447,6 +830,16 @@
       return isValid;
     };
 
+    const showFeedback = (type, message) => {
+      const icon = type === 'success'
+        ? '<svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>'
+        : '<svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>';
+      feedbackBox.className = `form-feedback ${type === 'success' ? 'success' : 'error'}`;
+      feedbackBox.dataset.messageType = type;
+      feedbackBox.innerHTML = `${icon}<span></span>`;
+      feedbackBox.querySelector('span').textContent = message;
+    };
+
     // Live validation on blur & input
     nameInput.addEventListener('blur', () => setGroupState(nameInput, nameInput.value.trim().length > 0));
     emailInput.addEventListener('blur', () => setGroupState(emailInput, validateEmail(emailInput.value.trim())));
@@ -465,11 +858,8 @@
       const isFormValid = isNameValid && isEmailValid && isSubjectValid && isMessageValid;
 
       if (!isFormValid) {
-        feedbackBox.className = 'form-feedback error';
-        feedbackBox.innerHTML = `
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
-          <span>Please fill in all required fields properly before submitting.</span>
-        `;
+        feedbackBox.dataset.customerName = '';
+        showFeedback('invalid', languageCopy[currentLanguage].form.invalid);
         return;
       }
 
@@ -503,18 +893,14 @@
 
       // Simulation of successful transmission
       submitBtn.disabled = true;
-      const originalBtnText = submitBtn.innerHTML;
-      submitBtn.innerHTML = `<span>Sending Message...</span>`;
+      submitBtn.querySelector('span').textContent = languageCopy[currentLanguage].form.sending;
 
       setTimeout(() => {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnText;
-
-        feedbackBox.className = 'form-feedback success';
-        feedbackBox.innerHTML = `
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-          <span>Thank you, ${nameInput.value.trim()}! Your message has been received (Demo mode). I will get back to you shortly.</span>
-        `;
+        submitBtn.querySelector('span').textContent = languageCopy[currentLanguage].form.send;
+        const customerName = nameInput.value.trim();
+        feedbackBox.dataset.customerName = customerName;
+        showFeedback('success', languageCopy[currentLanguage].form.success(customerName));
 
         // Clear input values
         form.reset();
@@ -523,6 +909,8 @@
         setTimeout(() => {
           feedbackBox.className = 'form-feedback';
           feedbackBox.innerHTML = '';
+          delete feedbackBox.dataset.messageType;
+          delete feedbackBox.dataset.customerName;
         }, 7000);
       }, 700);
     });

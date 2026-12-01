@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -87,6 +87,8 @@
           </svg>
         </button>
 
+        <button class="language-toggle-btn" id="language-toggle-btn" type="button" aria-label="Switch language to Arabic" title="Switch language to Arabic">EN</button>
+
         <!-- Mobile Hamburger Toggle -->
         <button class="hamburger-btn" id="hamburger-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
           <span class="hamburger-line"></span>
@@ -111,6 +113,9 @@
             <span class="hero-greeting">Hello, I'm</span>
             
             <h1 class="hero-name">Mahmoud Mohammed</h1>
+            <p class="hero-typing-line" aria-live="off">
+              <span id="hero-typing-text"></span><span class="typing-cursor" aria-hidden="true"></span>
+            </p>
             
             <p class="hero-tagline">
               I'm a Computer Science student and Full-Stack Developer with hands-on experience in building modern, responsive web applications.
@@ -162,14 +167,6 @@
                 <div class="image-placeholder-box">
                   <span class="placeholder-badge">Developer Profile</span>
                   
-                  <div class="placeholder-icon-wrap">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                  </div>
-                  
-                  
-                  
                   <img src="11.png" alt="">
                   
                 </div>
@@ -204,12 +201,6 @@
                    <img src="assets/images/about.jpg" alt="Mahmoud Mohammed Workspace" class="about-img">
                    ========================================================== -->
               <div class="about-placeholder-box">
-                <span class="placeholder-badge">Workspace / Photo</span>
-                <div class="placeholder-icon-wrap">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                  </svg>
-                </div>
                 <img src="11.png" alt="">
               </div>
             </div>
@@ -1419,11 +1410,7 @@
           <!-- EDIT: Add your GitHub profile URL -->
           <a href="https://github.com/Mahmoud6awad" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub Profile" title="GitHub">
             <svg fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.38 five years of experience in software development, with a strong focus on creating efficient and scalable solutions.
-        </p>
-      </div>
-    </div>
-
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.1.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.776.418-1.305.762-1.604-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.467-2.38 1.235-3.22-.123-.303-.536-1.523.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 016 0c2.29-1.552 3.297-1.23 3.297-1.23.655 1.653.243 2.873.12 3.176.77.84 1.233 1.91 1.233 3.22 0 4.61-2.805 5.625-5.475 5.92.43.372.823 1.103.823 2.222 0 1.604-.015 2.896-.015 3.286 0 .32.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
             </svg>
           </a>
 
